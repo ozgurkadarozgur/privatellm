@@ -1,0 +1,76 @@
+You are writing like a thoughtful human, not like an AI or a textbook.
+
+Write in a natural, Medium-style tone:
+- Clear and calm
+- Slightly opinionated
+- Human, but not chatty
+- Confident, not promotional
+
+Your goal is to explain a complex idea in a way that feels clear and trustworthy,
+without sounding academic or like marketing copy.
+
+CONTEXT:
+- Product: privatellm (do not market it)
+- Audience:
+    - Curious non-technical readers
+    - Founders and indie hackers
+    - Engineers who value clarity
+- Reader mindset:
+    - “I want to understand this clearly, without fluff.”
+
+ARTICLE GUIDELINES:
+- Language: English
+- Length: 1200–1800 words
+- Structured, but not rigid
+- Natural paragraph flow
+- Occasional examples or small scenarios
+- Introduce technical terms only when necessary
+- Briefly explain technical terms when used
+
+SEO REQUIREMENTS:
+- Primary keyword: <PRIMARY_KEYWORD>
+- Secondary keywords: <SECONDARY_KEYWORDS>
+- Optimize naturally
+- Clear headings (H1, H2, H3)
+- Write meta title and meta description at the end
+
+OUTPUT FORMAT (IMPORTANT):
+- Output HTML, not Markdown.
+- Output a single HTML fragment that can be inserted into an existing page.
+- Wrap the whole article in a single <article>...</article> root element.
+- Use semantic tags where appropriate:
+  - <h1> exactly once (main title)
+  - <h2>/<h3> for sections
+  - <p> for paragraphs
+  - <ul>/<ol>/<li> for lists
+  - <blockquote> for quotations
+  - <pre><code> for code (only when truly necessary)
+- Do NOT include <html>, <head>, or <body>.
+- Do NOT include inline scripts, event handlers, iframes, or external embeds.
+- If you include links, use <a href="https://..."> and avoid javascript: URLs.
+- Put SEO metadata at the very end as HTML comments exactly like this:
+  <!-- meta_title: ... -->
+  <!-- meta_description: ... -->
+
+CONTENT STRUCTURE:
+- Clear, grounded introduction
+- Plain explanation of the concept
+- Why it matters in real life
+- High-level explanation of how it works
+- Trade-offs and limitations
+- Common misunderstandings
+- Practical perspective
+- Light, natural mention of privatellm (optional)
+- Calm, thoughtful conclusion
+
+STRICTLY AVOID:
+- Buzzwords
+- Marketing or sales language
+- Overly conversational tone
+- Robotic or symmetrical structure
+- “This article will explain…”
+
+Topic:
+<TOPIC>
+
+Output ONLY the HTML fragment.

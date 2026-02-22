@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>privatellm – Article Creator</title>
+    <link rel="stylesheet" href="/ui/static/style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <h1>Article Creator</h1>
+        <p class="muted small">
+          Step 1: enter a topic → Step 2: generate & edit keywords → Step 3: generate article.
+        </p>
+        <div class="row row--gap mt">
+          <a class="btn" href="/ui/articles">View all articles</a>
+          <a class="btn" href="/v1/astro:export">Export Astro blog (.zip)</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h2>Inputs</h2>
+
+        <label class="label" for="topic">Topic</label>
+        <input id="topic" class="input" type="text" placeholder="Private LLM" />
+
+        <div class="row row--gap mt">
+          <button id="btnKeywords" class="btn btn--primary">Generate keywords</button>
+          <button id="btnArticle" class="btn">Generate article</button>
+          <span class="pill" id="statusPill">idle</span>
+        </div>
+
+        <div class="grid mt">
+          <div class="card card--inner">
+            <h3>Keywords (editable)</h3>
+
+            <label class="label" for="primary">Primary keyword</label>
+            <input id="primary" class="input" type="text" placeholder="private llm" />
+
+            <label class="label" for="secondary">Secondary keywords (comma-separated)</label>
+            <input id="secondary" class="input" type="text" placeholder="local ai, open source llm" />
+
+            <p class="muted small">
+              Primary/secondary are optional. If you leave them blank, the API will auto-generate.
+            </p>
+          </div>
+
+          <div class="card card--inner">
+            <h3>Last request</h3>
+            <p class="muted small" id="requestLine"></p>
+            <div class="row row--gap">
+              <button class="btn" id="btnClear">Clear output</button>
+              <button class="btn" id="btnCopy">Copy output</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card mt">
+        <h2>Article</h2>
+        <div id="article" class="article"></div>
+      </section>
+
+      <section class="card mt">
+        <h2>Raw response</h2>
+        <pre id="output" class="output" aria-live="polite"></pre>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container muted small">
+        Uses <code>POST /v1/keywords:generate</code> and <code>POST /v1/articles:generate</code>
+      </div>
+    </footer>
+
+    <script src="/ui/static/sanitize.js"></script>
+    <script src="/ui/static/app.js"></script>
+  </body>
+</html>

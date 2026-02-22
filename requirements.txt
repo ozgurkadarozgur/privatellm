@@ -1,0 +1,12 @@
+python-dotenv
+requests
+fastapi
+uvicorn[standard]
+
+# db
+SQLAlchemy>=2.0
+PyMySQL>=1.1
+
+# dev/test
+pytest
+httpx

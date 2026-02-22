@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>privatellm – All Articles</title>
+    <link rel="stylesheet" href="/ui/static/style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <div class="row row--gap" style="justify-content: space-between;">
+          <div>
+            <h1>All Articles</h1>
+            <p class="muted small">Articles are collapsed by default. Expand one to load its full content.</p>
+          </div>
+          <div class="row row--gap">
+            <a class="btn" href="/ui">Back to creator</a>
+            <a class="btn" href="/v1/astro:export">Export Astro blog (.zip)</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card mt">
+        <div class="row row--gap" style="justify-content: space-between;">
+          <h2 style="margin: 0;">List</h2>
+          <div class="row row--gap">
+            <button id="btnRefresh" class="btn">Refresh</button>
+            <button id="btnCollapseAll" class="btn">Collapse all</button>
+          </div>
+        </div>
+
+        <div class="row row--gap mt">
+          <label class="label" for="limit" style="margin: 0;">Limit</label>
+          <input id="limit" class="input" style="width: 120px;" type="number" min="1" max="200" value="50" />
+          <label class="label" for="offset" style="margin: 0;">Offset</label>
+          <input id="offset" class="input" style="width: 120px;" type="number" min="0" value="0" />
+          <span class="pill" id="statusPill">idle</span>
+        </div>
+
+        <div id="articles" class="mt"></div>
+      </section>
+
+      <section class="card mt">
+        <h2>Raw response</h2>
+        <pre id="output" class="output" aria-live="polite"></pre>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container muted small">
+        Uses <code>GET /v1/articles:meta</code> and <code>GET /v1/articles/{id}</code>
+      </div>
+    </footer>
+
+    <script src="/ui/static/sanitize.js"></script>
+    <script src="/ui/static/articles.js"></script>
+  </body>
+</html>
