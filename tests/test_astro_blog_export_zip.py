@@ -47,7 +47,7 @@ def test_build_astro_blog_zip_contains_expected_files() -> None:
     z = build_astro_blog_zip_from_template_zip(
         template_zip_bytes=tpl_bytes.getvalue(),
         articles=articles,
-        options=AstroBlogExportOptions(site_title="Private LLM"),
+        options=AstroBlogExportOptions(site_title="Private LLM", site_url="https://blog.example.com"),
     )
     buf = BytesIO(z)
     with zipfile.ZipFile(buf, "r") as zf:
@@ -61,8 +61,29 @@ def test_build_astro_blog_zip_contains_expected_files() -> None:
         assert "docker-compose.yml" in names
         assert "README.md" in names
 
+        # site pages/layout are patched to include marketing home and nav
+        assert "src/pages/index.astro" in names
+        assert "src/layouts/Layout.astro" in names
+        assert "src/components/componentsLayout/Header.astro" in names
+        assert "src/components/componentsLayout/Footer.astro" in names
+
+        # hero is patched for responsive centered marketing layout
+        assert "src/components/sections/Hero.astro" in names
+
         # content is added at template's expected location
         assert "src/content/posts/hello-world.mdx" in names
+
+        # SEO files
+        assert "public/sitemap.xml" in names
+        assert "public/robots.txt" in names
+
+        # astro.config.mjs is injected by the exporter and should be Cloudflare
+        # Pages static/SSG-friendly (no hosting adapter required).
+        astro_config = zf.read("astro.config.mjs").decode("utf-8")
+        assert "@astrojs/vercel" not in astro_config
+        assert "adapter" not in astro_config
+        assert "output: 'static'" in astro_config
+        assert "site: 'https://blog.example.com'" in astro_config
 
         mdx = zf.read("src/content/posts/hello-world.mdx").decode("utf-8")
         assert "title:" in mdx
@@ -71,3 +92,13 @@ def test_build_astro_blog_zip_contains_expected_files() -> None:
         assert "RawHtml" in mdx
 
         assert "src/components/RawHtml.astro" in names
+
+        sitemap = zf.read("public/sitemap.xml").decode("utf-8")
+        assert "<urlset" in sitemap
+        assert "https://blog.example.com/" in sitemap
+        assert "https://blog.example.com/blog" in sitemap
+        assert "https://blog.example.com/blog/hello-world" in sitemap
+
+        robots = zf.read("public/robots.txt").decode("utf-8")
+        assert "User-agent:" in robots
+        assert "Sitemap: https://blog.example.com/sitemap.xml" in robots

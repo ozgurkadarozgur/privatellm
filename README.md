@@ -77,6 +77,18 @@ To export your stored articles into an **Astro** blog project:
 
 - `GET /v1/astro:export`
 
+### Set the canonical site URL (recommended for SEO)
+
+The export contains OpenGraph/Twitter metadata and an `astro.config.mjs` `site` value.
+By default, the API uses a placeholder `https://example.com/`.
+
+Set this environment variable to your deployed URL to ensure exports contain correct
+canonical URLs:
+
+```bash
+export ASTRO_SITE_URL='https://localllm-9h1.pages.dev/'
+```
+
 This downloads a zip containing an Astro project (source files). After unzipping:
 
 ```bash

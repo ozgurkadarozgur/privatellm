@@ -154,13 +154,33 @@ def export_astro_blog_endpoint(
     try:
         zip_bytes = build_astro_blog_zip(
             articles=articles_iter,
-            options=AstroBlogExportOptions(site_title="Private LLM"),
+            options=AstroBlogExportOptions(
+                site_title="LocalLLM",
+                site_description="Offline private AI chat on your device. No cloud. Works offline.",
+                # Used for canonical URLs, OG tags, and exported `astro.config.mjs` `site`.
+                # Configure via env var: ASTRO_SITE_URL=https://your-domain/
+                site_url=settings.astro_site_url or "https://example.com/",
+                app_name="LocalLLM",
+                app_store_url="https://apps.apple.com/us/app/localllm-offline-private-ai/id6758588902",
+                # Hotlink App Store assets (no extra downloads during export).
+                app_icon_url=(
+                    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/61/86/cb/6186cb8a-2c35-c510-42ef-"
+                    "5213c1c6eeff/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/256x256bb.png"
+                ),
+                screenshot_urls=[
+                    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/70/fc/4e/70fc4e42-5c75-a1ac-6e0c-e5b28e71b028/6_1-Frame-en-1.jpg/1284x2778bb.jpg",
+                    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/21/20/1b/21201bfb-d078-b1ed-3278-cc8ec82ae4aa/6_1-Frame-en-2.jpg/1284x2778bb.jpg",
+                    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c5/2c/1d/c52c1d34-1306-a1db-476b-62e434aa8988/6_1-Frame-en-3.jpg/1284x2778bb.jpg",
+                    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ea/0a/04/ea0a04b3-79a8-1f5f-bc55-3ff22bf4c669/6_1-Frame-en-4.jpg/1284x2778bb.jpg",
+                    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/08/45/71/084571a8-149d-237e-8e98-16bbbbc3682d/6_1-Frame-en-5.jpg/1284x2778bb.jpg",
+                ],
+            ),
         )
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Astro export failed: {e}")
 
     headers = {
-        "Content-Disposition": 'attachment; filename="private-llm-astro-blog.zip"',
+        "Content-Disposition": 'attachment; filename="localllm-astro-blog.zip"',
         "Cache-Control": "no-store",
     }
     return Response(content=zip_bytes, media_type="application/zip", headers=headers)

@@ -41,6 +41,9 @@ class Settings:
     timeout_s: float = 60.0
     article_prompt_path: str | None = None
     database_url: str | None = None
+    # When exporting an Astro blog, this becomes the deployed site base URL.
+    # Example: https://localllm-9h1.pages.dev/
+    astro_site_url: str | None = None
 
     @staticmethod
     def from_env() -> "Settings":
@@ -52,10 +55,12 @@ class Settings:
             )
         article_prompt_path = os.getenv("ARTICLE_PROMPT_PATH", "").strip() or None
         database_url = os.getenv("DATABASE_URL", "").strip() or None
+        astro_site_url = os.getenv("ASTRO_SITE_URL", "").strip() or None
         return Settings(
             api_key=api_key,
             article_prompt_path=article_prompt_path,
             database_url=database_url,
+            astro_site_url=astro_site_url,
         )
 
 
