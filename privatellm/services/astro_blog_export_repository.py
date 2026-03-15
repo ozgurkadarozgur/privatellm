@@ -12,7 +12,14 @@ def iter_all_articles(*, settings: Settings, page_size: int = 200, max_articles:
     offset = 0
     yielded = 0
     while True:
-        rows = list_articles(settings=settings, limit=page_size, offset=offset)
+        # Export should only include active, non-deleted posts.
+        rows = list_articles(
+            settings=settings,
+            limit=page_size,
+            offset=offset,
+            include_deleted=False,
+            include_suspended=False,
+        )
         if not rows:
             return
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 import importlib.resources
 
@@ -17,8 +18,8 @@ from privatellm.openai_responses import (
 @dataclass(frozen=True)
 class ArticleRequest:
     topic: str
-    primary_keyword: str | None = None
-    secondary_keywords: list[str] | None = None
+    primary_keyword: Optional[str] = None
+    secondary_keywords: Optional[list[str]] = None
 
 
 @dataclass(frozen=True)
@@ -60,7 +61,7 @@ def render_keywords_prompt(*, template: str, topic: str) -> str:
     t = (topic or "").strip()
     if not t:
         raise ValueError("topic must be a non-empty string")
-    return template.replace("<TOPIC>", t).strip() + "\n"
+    return template.replace("<ARTICLE_TITLE>", t).strip() + "\n"
 
 
 def _keywords_json_schema() -> dict[str, object]:

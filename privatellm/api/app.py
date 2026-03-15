@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Optional
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
@@ -22,6 +23,47 @@ def _init_db() -> None:
     settings = Settings.from_env()
     engine = create_engine_from_settings(settings)
     Base.metadata.create_all(bind=engine)
+
+    # --- Best-effort schema upgrades (no Alembic in this project) ---
+    # `create_all()` does NOT add new columns to existing tables.
+    # We keep this extremely small: attempt to add the lifecycle columns used
+    # by the articles dashboard. If DB doesn't support the SQL or permissions
+    # are missing, we swallow errors so the app can still run.
+    try:
+        from sqlalchemy import text
+
+        def _column_exists(conn, *, table: str, column: str) -> bool:
+            # Works for MySQL and MariaDB.
+            q = text(
+                """
+                SELECT COUNT(*) AS c
+                FROM information_schema.columns
+                WHERE table_schema = DATABASE()
+                  AND table_name = :table
+                  AND column_name = :column
+                """
+            )
+            return int(conn.execute(q, {"table": table, "column": column}).scalar() or 0) > 0
+
+        with engine.begin() as conn:
+            # status
+            if not _column_exists(conn, table="articles", column="status"):
+                conn.execute(text("ALTER TABLE articles ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'active'"))
+
+            # deleted_at
+            if not _column_exists(conn, table="articles", column="deleted_at"):
+                conn.execute(text("ALTER TABLE articles ADD COLUMN deleted_at DATETIME NULL"))
+
+            # updated_at
+            if not _column_exists(conn, table="articles", column="updated_at"):
+                conn.execute(
+                    text(
+                        "ALTER TABLE articles ADD COLUMN updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
+                    )
+                )
+    except Exception:
+        # Best-effort only.
+        pass
 
 
 def create_app() -> FastAPI:
@@ -48,7 +90,7 @@ def create_app() -> FastAPI:
         # We retry for a short period because MySQL container may need time to accept connections.
         import time
 
-        last_err: Exception | None = None
+        last_err: Optional[Exception] = None
         for _ in range(30):
             try:
                 _init_db()

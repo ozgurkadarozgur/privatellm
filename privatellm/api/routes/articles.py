@@ -5,7 +5,14 @@ from fastapi import HTTPException
 
 from privatellm.config import Settings, load_env
 from privatellm.services.article_service import ArticleRequest, generate_article_with_keywords, generate_keywords
-from privatellm.services.article_repository import create_article, get_article, list_articles
+from privatellm.services.article_repository import (
+    create_article,
+    get_article,
+    list_articles,
+    set_article_status,
+    soft_delete_article,
+    update_article,
+)
 from privatellm.services.astro_blog_export import AstroBlogExportOptions, build_astro_blog_zip
 from privatellm.services.astro_blog_export_repository import iter_all_articles
 from privatellm.api.schemas import (
@@ -13,6 +20,7 @@ from privatellm.api.schemas import (
     ArticleGenerateResponse,
     ArticleListItemResponse,
     ArticleReadResponse,
+    ArticleUpdateRequest,
     KeywordsGenerateRequest,
     KeywordsGenerateResponse,
 )
@@ -43,7 +51,9 @@ def generate_article_endpoint(
         settings=settings,
     )
 
-    stored_id: int | None = None
+    from typing import Optional
+
+    stored_id: Optional[int] = None
     try:
         stored = create_article(
             settings=settings,
@@ -75,6 +85,7 @@ def get_article_endpoint(
         primary_keyword=stored.primary_keyword,
         secondary_keywords=stored.secondary_keywords,
         created_at=stored.created_at,
+        status=stored.status,
     )
 
 
@@ -93,6 +104,7 @@ def list_articles_endpoint(
             primary_keyword=r.primary_keyword,
             secondary_keywords=r.secondary_keywords,
             created_at=r.created_at,
+            status=r.status,
         )
         for r in rows
     ]
@@ -118,9 +130,74 @@ def list_articles_meta_endpoint(
             primary_keyword=r.primary_keyword,
             secondary_keywords=r.secondary_keywords,
             created_at=r.created_at,
+            status=r.status,
         )
         for r in rows
     ]
+
+
+@router.patch("/articles/{article_id}", response_model=ArticleReadResponse)
+def update_article_endpoint(
+    article_id: int,
+    body: ArticleUpdateRequest,
+    settings: Settings = Depends(get_settings),
+) -> ArticleReadResponse:
+    try:
+        stored = update_article(
+            settings=settings,
+            article_id=article_id,
+            topic=body.topic,
+            content=body.article,
+            created_at=body.created_at,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    if stored is None:
+        raise HTTPException(status_code=404, detail="Article not found")
+
+    return ArticleReadResponse(
+        id=stored.id,
+        topic=stored.topic,
+        article=stored.content,
+        primary_keyword=stored.primary_keyword,
+        secondary_keywords=stored.secondary_keywords,
+        created_at=stored.created_at,
+        status=stored.status,
+    )
+
+
+@router.post("/articles/{article_id}:suspend")
+def suspend_article_endpoint(
+    article_id: int,
+    settings: Settings = Depends(get_settings),
+) -> dict[str, str]:
+    ok = set_article_status(settings=settings, article_id=article_id, status="suspended")
+    if not ok:
+        raise HTTPException(status_code=404, detail="Article not found")
+    return {"status": "suspended"}
+
+
+@router.post("/articles/{article_id}:unsuspend")
+def unsuspend_article_endpoint(
+    article_id: int,
+    settings: Settings = Depends(get_settings),
+) -> dict[str, str]:
+    ok = set_article_status(settings=settings, article_id=article_id, status="active")
+    if not ok:
+        raise HTTPException(status_code=404, detail="Article not found")
+    return {"status": "active"}
+
+
+@router.delete("/articles/{article_id}")
+def delete_article_endpoint(
+    article_id: int,
+    settings: Settings = Depends(get_settings),
+) -> dict[str, str]:
+    ok = soft_delete_article(settings=settings, article_id=article_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Article not found")
+    return {"status": "deleted"}
 
 
 @router.post("/keywords:generate", response_model=KeywordsGenerateResponse)

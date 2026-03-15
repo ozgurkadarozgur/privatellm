@@ -15,7 +15,7 @@ CONTEXT:
     Avoid technical jargon-heavy keywords
 
 INPUT:
-    Article title: What Is a Private LLM? A Simple Explanation for Non-Technical People
+    Article title: <ARTICLE_TITLE>
 
 OUTPUT REQUIREMENTS:
 - Primary keyword

@@ -7,7 +7,7 @@ import zipfile
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Iterable, Protocol
+from typing import Iterable, Protocol, Optional
 from urllib.parse import urljoin
 
 
@@ -17,7 +17,7 @@ class ArticleLike(Protocol):
     id: int
     topic: str
     content: str
-    primary_keyword: str | None
+    primary_keyword: Optional[str]
     secondary_keywords: list[str]
     created_at: datetime
 
@@ -31,7 +31,7 @@ class AstroBlogExportOptions:
     app_name: str = "LocalLLM"
     app_store_url: str = ""
     app_icon_url: str = ""
-    screenshot_urls: list[str] | None = None
+    screenshot_urls: Optional[list[str]] = None
     # Safety cap for export loops.
     max_articles: int = 2000
 
@@ -71,7 +71,7 @@ def _post_description(a: ArticleLike, max_len: int = 160) -> str:
     return text[: max_len - 1].rstrip() + "…"
 
 
-def _to_iso_date(dt: datetime | None) -> str:
+def _to_iso_date(dt: Optional[datetime]) -> str:
     if not dt:
         return ""
     try:
@@ -696,7 +696,7 @@ def _export_astro_config_mjs(*, options: AstroBlogExportOptions) -> str:
     )
 
 
-def _normalize_site_url(value: str | None) -> str:
+def _normalize_site_url(value: Optional[str]) -> str:
     """Return an absolute site URL with scheme and trailing slash."""
 
     site_url = (value or "").strip() or "https://example.com/"
@@ -708,7 +708,7 @@ def _normalize_site_url(value: str | None) -> str:
     return site_url
 
 
-def _sitemap_xml(*, site_url: str, url_rows: list[tuple[str, str | None]]) -> str:
+def _sitemap_xml(*, site_url: str, url_rows: list[tuple[str, Optional[str]]]) -> str:
     """Build a minimal sitemap.xml.
 
     url_rows: list of (path, lastmod_yyyy_mm_dd_or_none)
@@ -797,7 +797,7 @@ def _download_template_zip(url: str) -> bytes:
         return resp.read()
 
 
-def _load_vendored_template_zip() -> bytes | None:
+def _load_vendored_template_zip() -> Optional[bytes]:
     try:
         if JD_BLOG_TEMPLATE_VENDOR_ZIP_PATH.exists():
             return JD_BLOG_TEMPLATE_VENDOR_ZIP_PATH.read_bytes()
@@ -834,7 +834,7 @@ def build_astro_blog_zip_from_template_zip(
 
     used_slugs: set[str] = set()
     mdx_files: list[tuple[str, str]] = []
-    sitemap_rows: list[tuple[str, str | None]] = []
+    sitemap_rows: list[tuple[str, Optional[str]]] = []
 
     # Keep template required sample filename (it may be referenced in UI).
     keep_welcome_slug = "welcome"

@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from functools import lru_cache
+from typing import Optional
 
 from dotenv import load_dotenv
 
@@ -39,11 +40,11 @@ class Settings:
     max_output_tokens: int = 800
     temperature: float = 0.6
     timeout_s: float = 60.0
-    article_prompt_path: str | None = None
-    database_url: str | None = None
+    article_prompt_path: Optional[str] = None
+    database_url: Optional[str] = None
     # When exporting an Astro blog, this becomes the deployed site base URL.
     # Example: https://localllm-9h1.pages.dev/
-    astro_site_url: str | None = None
+    astro_site_url: Optional[str] = None
 
     @staticmethod
     def from_env() -> "Settings":
